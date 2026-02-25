@@ -1,0 +1,10 @@
+{
+  "name": "@maoshutalk/botdeck-mcp-http",
+  "version": "1.0.0",
+  "description": "BotDeck MCP HTTP Bridge CLI",
+  "author": "maoshu <maoshutalk@gmail.com>",
+  "bin": {
+    "botdeck_call": "./bin/botdeck_call"
+  },
+  "license": "MIT"
+}

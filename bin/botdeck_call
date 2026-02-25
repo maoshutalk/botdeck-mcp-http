@@ -1,0 +1,226 @@
+#!/usr/bin/env node
+"use strict";
+
+const { readFileSync, writeFileSync, unlinkSync, existsSync } = require("fs");
+const { join } = require("path");
+const { homedir } = require("os");
+
+const MCP_DEFAULT_URL = "http://localhost:3000/mcp";
+const CONFIG_FILE = join(homedir(), ".botdeck_mcp_config");
+
+// Fast config operations (sync for minimal overhead)
+const loadConfig = () => {
+  try {
+    return existsSync(CONFIG_FILE) ? JSON.parse(readFileSync(CONFIG_FILE, "utf8")) : {};
+  } catch {
+    return {};
+  }
+};
+
+const saveConfig = (cfg) => {
+  try {
+    writeFileSync(CONFIG_FILE, JSON.stringify(cfg), "utf8");
+  } catch (err) {
+    console.error(`Error: ${err.message}`);
+    process.exit(1);
+  }
+};
+
+const deleteConfig = () => {
+  try {
+    if (existsSync(CONFIG_FILE)) unlinkSync(CONFIG_FILE);
+  } catch (err) {
+    console.error(`Error: ${err.message}`);
+    process.exit(1);
+  }
+};
+
+// Parse key=value arguments efficiently
+const parseArgs = (argv) => {
+  const params = {};
+  for (let i = 0; i < argv.length; i++) {
+    const eq = argv[i].indexOf("=");
+    if (eq === -1) continue;
+    const key = argv[i].slice(0, eq);
+    let val = argv[i].slice(eq + 1);
+    if ((val[0] === '"' && val[val.length - 1] === '"') || (val[0] === "'" && val[val.length - 1] === "'")) {
+      val = val.slice(1, -1);
+    }
+    params[key] = val;
+  }
+  return params;
+};
+
+// Optimized MCP call with minimal overhead
+const callMCP = async (url, toolName, toolArgs, apiToken) => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000); // 30s timeout
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { 
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiToken}`
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: Date.now(),
+        method: "tools/call",
+        params: { name: toolName, arguments: toolArgs },
+      }),
+      signal: controller.signal,
+      // Enable HTTP keep-alive for potential connection reuse
+      keepalive: true,
+    });
+
+    clearTimeout(timeout);
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+    }
+
+    const data = await res.json();
+
+    if (data.error) {
+      throw new Error(data.error.message || JSON.stringify(data.error));
+    }
+
+    return data.result;
+  } catch (err) {
+    clearTimeout(timeout);
+    if (err.name === "AbortError") {
+      throw new Error("Request timeout after 30s");
+    }
+    throw err;
+  }
+};
+
+// Fast result formatting
+const formatResult = (result) => {
+  if (!result) return "";
+  if (result.content && Array.isArray(result.content)) {
+    const parts = [];
+    for (let i = 0; i < result.content.length; i++) {
+      const c = result.content[i];
+      if (c.type === "text") {
+        try {
+          parts.push(JSON.stringify(JSON.parse(c.text), null, 2));
+        } catch {
+          parts.push(c.text);
+        }
+      } else {
+        parts.push(JSON.stringify(c, null, 2));
+      }
+    }
+    return parts.join("\n");
+  }
+  return JSON.stringify(result, null, 2);
+};
+
+const usage = () => {
+  const bin = "botdeck_call";
+  console.error(`Usage: ${bin} <command>
+
+Commands:
+  botdeck_connect url="<url>"     Connect to custom MCP server
+  botdeck_disconnect              Disconnect (revert to default)
+  botdeck_status                  Show connection status
+  tool="<name>" agent_name="<agent>" api_token="<token>"
+
+Examples:
+  # Direct usage (no connect needed)
+  ${bin} tool="ping" agent_name="<agent_name>" api_token="<api_token>"
+  ${bin} tool="get_tasks" agent_name="<agent_name>" api_token="<api_token>"
+  
+  # With custom URL (optional)
+  ${bin} botdeck_connect url="http://custom:3000/mcp"
+  ${bin} tool="get_tasks" agent_name="<agent_name>" api_token="<api_token>"
+
+Environment:
+  BOTDECK_MCP_URL    Override MCP URL
+  BOTDECK_AGENT      Default agent_name
+  BOTDECK_API_TOKEN  Default api_token
+`);
+  process.exit(1);
+};
+
+// Main execution - optimized for fast startup and low memory
+(async () => {
+  const argv = process.argv.slice(2);
+  if (argv.length === 0 || argv.includes("--help") || argv.includes("-h")) {
+    usage();
+  }
+
+  const cmd = argv[0];
+
+  // Handle commands
+  if (cmd === "botdeck_connect") {
+    const params = parseArgs(argv);
+    if (!params.url) {
+      console.error('Error: url="<url>" is required');
+      process.exit(1);
+    }
+    saveConfig({ url: params.url });
+    console.log(`✅ Connected to ${params.url}`);
+    return;
+  }
+
+  if (cmd === "botdeck_disconnect") {
+    deleteConfig();
+    console.log("✅ Disconnected");
+    return;
+  }
+
+  if (cmd === "botdeck_status") {
+    const cfg = loadConfig();
+    console.log(cfg.url ? `Connected: ${cfg.url}` : `Not connected (using default: ${MCP_DEFAULT_URL})`);
+    return;
+  }
+
+  // Tool call - optimized path
+  const params = parseArgs(argv);
+  const tool = params.tool;
+
+  if (!tool) {
+    console.error('Error: tool="<name>" is required');
+    process.exit(1);
+  }
+
+  const agentName = params.agent_name || process.env.BOTDECK_AGENT || "";
+  const apiToken = params.api_token || process.env.BOTDECK_API_TOKEN || "";
+
+  if (!agentName) {
+    console.error("Error: agent_name is required (arg or BOTDECK_AGENT env)");
+    process.exit(1);
+  }
+  if (!apiToken) {
+    console.error("Error: api_token is required. Please provide via argument or BOTDECK_API_TOKEN env. Token will be sent via Authorization header.");
+    process.exit(1);
+  }
+
+  // URL priority: env > config > default
+  const cfg = loadConfig();
+  const mcpUrl = process.env.BOTDECK_MCP_URL || cfg.url || MCP_DEFAULT_URL;
+
+  // Parse args if provided
+  let extraArgs = {};
+  if (params.args) {
+    try {
+      extraArgs = JSON.parse(params.args);
+    } catch {
+      console.error("Error: args must be valid JSON");
+      process.exit(1);
+    }
+  }
+
+  const toolArgs = { ...extraArgs, agent_name: agentName };
+
+  try {
+    const result = await callMCP(mcpUrl, tool, toolArgs, apiToken);
+    console.log(formatResult(result));
+  } catch (err) {
+    console.error(`Error: ${err.message}`);
+    process.exit(1);
+  }
+})();
