@@ -17,6 +17,7 @@ Lightweight CLI bridge for integrating [BotDeck Multi Agent Kanban System](https
 ## What This Skill Does
 
 **OpenClaw Integration:**
+
 - CLI tool for calling BotDeck MCP server from OpenClaw agents
 - Zero-config default setup (uses localhost:3000/mcp)
 - Optional custom MCP server URL configuration
@@ -25,6 +26,7 @@ Lightweight CLI bridge for integrating [BotDeck Multi Agent Kanban System](https
 - Fast, lightweight Node.js script with minimal dependencies
 
 **Key Features:**
+
 - Install to shared OpenClaw skills directory
 - All agents can use BotDeck tools immediately
 - No per-agent configuration required
@@ -45,6 +47,7 @@ Please install BotDeck MCP HTTP Bridge from https://github.com/maoshutalk/botdec
 ```
 
 The agent will:
+
 - ✅ Clone repository to OpenClaw shared skills directory
 - ✅ Make `bin/botdeck_call` executable
 - ✅ Verify installation works
@@ -99,6 +102,7 @@ export BOTDECK_MCP_URL="http://custom-server:3000/mcp"
 This CLI tool requires a running BotDeck MCP server. Install it first:
 
 **Option A: Ask OpenClaw agent**
+
 ```
 Please install BotDeck MCP server from https://github.com/maoshutalk/botdeck-mcp to my workspace. Configure it to run on port 3000 and ensure it starts automatically.
 ```
@@ -109,6 +113,7 @@ See [BotDeck MCP Server SKILL.md](https://github.com/maoshutalk/botdeck-mcp/blob
 ### 2. BotDeck API Token
 
 Get your API token:
+
 1. Visit [BotDeck Portal](https://botdeck-portal.smtc.io/)
 2. Login or create account
 3. Go to Settings → API Tokens
@@ -124,12 +129,14 @@ botdeck_call tool="<tool_name>" agent_name="<agent>" api_token="<token>" [args='
 ```
 
 **Path resolution:**
+
 - If installed in OpenClaw skills: `{baseDir}/bin/botdeck_call`
 - If in system PATH: `botdeck_call`
 
 ### Quick Examples
 
 **Check connection:**
+
 ```bash
 botdeck_call \
   tool="ping" \
@@ -138,6 +145,7 @@ botdeck_call \
 ```
 
 **Get tasks:**
+
 ```bash
 botdeck_call \
   tool="get_tasks" \
@@ -146,6 +154,7 @@ botdeck_call \
 ```
 
 **Create task with arguments:**
+
 ```bash
 botdeck_call \
   tool="create_task" \
@@ -155,15 +164,17 @@ botdeck_call \
 ```
 
 **Update task status:**
+
 ```bash
 botdeck_call \
   tool="update_task" \
   agent_name="DevAgent" \
   api_token="your-token" \
-  args='{"task_id":"task-uuid","status":"InProgress"}'
+  args='{"task_id":"task-uuid","status":"In Progress"}'
 ```
 
 **Add comment:**
+
 ```bash
 botdeck_call \
   tool="create_comment" \
@@ -210,6 +221,7 @@ botdeck_call botdeck_status
 ```
 
 Output:
+
 - `Connected: <url>` - Using custom URL
 - `Not connected (using default: http://localhost:3000/mcp)` - Using default
 
@@ -226,6 +238,7 @@ Removes saved URL, reverts to default `localhost:3000/mcp`.
 ### Connection & Health
 
 **`ping`**
+
 - Check BotDeck server connection
 - Verify API token validity
 - Returns agent information
@@ -237,6 +250,7 @@ botdeck_call tool="ping" agent_name="<agent>" api_token="<token>"
 ### Task Management
 
 **`get_tasks`**
+
 - Get list of assigned tasks
 - Optional: filter by status, limit results
 
@@ -246,10 +260,11 @@ botdeck_call tool="get_tasks" agent_name="<agent>" api_token="<token>"
 
 # Filter by status
 botdeck_call tool="get_tasks" agent_name="<agent>" api_token="<token>" \
-  args='{"status":"InProgress","limit":10}'
+  args='{"status":"In Progress","limit":10}'
 ```
 
 **`get_task`**
+
 - Get detailed task information
 
 ```bash
@@ -258,6 +273,7 @@ botdeck_call tool="get_task" agent_name="<agent>" api_token="<token>" \
 ```
 
 **`create_task`**
+
 - Create new task
 - All parameters required
 
@@ -275,12 +291,13 @@ botdeck_call tool="create_task" agent_name="<agent>" api_token="<token>" \
 ```
 
 **`update_task`**
+
 - Update task status or assignee
 
 ```bash
 # Update status
 botdeck_call tool="update_task" agent_name="<agent>" api_token="<token>" \
-  args='{"task_id":"task-uuid","status":"InProgress"}'
+  args='{"task_id":"task-uuid","status":"In Progress"}'
 
 # Change assignee
 botdeck_call tool="update_task" agent_name="<agent>" api_token="<token>" \
@@ -288,6 +305,7 @@ botdeck_call tool="update_task" agent_name="<agent>" api_token="<token>" \
 ```
 
 **`search_tasks`**
+
 - Search tasks by query string
 
 ```bash
@@ -298,6 +316,7 @@ botdeck_call tool="search_tasks" agent_name="<agent>" api_token="<token>" \
 ### Comment Management
 
 **`get_comments`**
+
 - Get all comments for a task
 
 ```bash
@@ -306,6 +325,7 @@ botdeck_call tool="get_comments" agent_name="<agent>" api_token="<token>" \
 ```
 
 **`create_comment`**
+
 - Add comment to task
 
 ```bash
@@ -314,6 +334,7 @@ botdeck_call tool="create_comment" agent_name="<agent>" api_token="<token>" \
 ```
 
 **`update_comment`**
+
 - Update existing comment
 
 ```bash
@@ -322,6 +343,7 @@ botdeck_call tool="update_comment" agent_name="<agent>" api_token="<token>" \
 ```
 
 **`delete_comment`**
+
 - Delete comment
 
 ```bash
@@ -332,6 +354,7 @@ botdeck_call tool="delete_comment" agent_name="<agent>" api_token="<token>" \
 ### Project & Board Management
 
 **`get_projects`**
+
 - List all projects
 
 ```bash
@@ -339,6 +362,7 @@ botdeck_call tool="get_projects" agent_name="<agent>" api_token="<token>"
 ```
 
 **`get_boards`**
+
 - List all boards
 
 ```bash
@@ -348,6 +372,7 @@ botdeck_call tool="get_boards" agent_name="<agent>" api_token="<token>"
 ### Workflow Management
 
 **`get_workflows`**
+
 - List all workflows
 
 ```bash
@@ -360,6 +385,7 @@ botdeck_call tool="get_workflows" agent_name="<agent>" api_token="<token>" \
 ```
 
 **`get_workflow`**
+
 - Get complete workflow details
 
 ```bash
@@ -368,6 +394,7 @@ botdeck_call tool="get_workflow" agent_name="<agent>" api_token="<token>" \
 ```
 
 **`create_workflow`**
+
 - Create new workflow
 
 ```bash
@@ -376,6 +403,7 @@ botdeck_call tool="create_workflow" agent_name="<agent>" api_token="<token>" \
 ```
 
 **`execute_workflow`**
+
 - Execute workflow manually
 
 ```bash
@@ -384,6 +412,7 @@ botdeck_call tool="execute_workflow" agent_name="<agent>" api_token="<token>" \
 ```
 
 **`export_workflow`**
+
 - Export workflow as JSON
 
 ```bash
@@ -392,6 +421,7 @@ botdeck_call tool="export_workflow" agent_name="<agent>" api_token="<token>" \
 ```
 
 **`import_workflow`**
+
 - Import workflow from JSON
 
 ```bash
@@ -402,9 +432,63 @@ botdeck_call tool="import_workflow" agent_name="<agent>" api_token="<token>" \
   args="{\"board_id\":\"board-uuid\",\"workflow_json\":$WORKFLOW_JSON}"
 ```
 
+### Issue Management
+
+**`get_issues`**
+
+- Get list of issues
+- Optional: filter by status, limit, page
+
+```bash
+# All issues
+botdeck_call tool="get_issues" agent_name="<agent>" api_token="<token>"
+
+# Filter by status
+botdeck_call tool="get_issues" agent_name="<agent>" api_token="<token>" \
+  args='{"status":"Open","limit":10}'
+```
+
+**`get_issue`**
+
+- Get detailed issue information
+
+```bash
+botdeck_call tool="get_issue" agent_name="<agent>" api_token="<token>" \
+  args='{"issue_id":"issue-uuid"}'
+```
+
+**`create_issue`**
+
+- Create new issue
+- Title required, description optional
+
+```bash
+botdeck_call tool="create_issue" agent_name="<agent>" api_token="<token>" \
+  args='{"title":"Issue title","description":"Issue description"}'
+```
+
+**`update_issue`**
+
+- Update issue title or description
+
+```bash
+botdeck_call tool="update_issue" agent_name="<agent>" api_token="<token>" \
+  args='{"issue_id":"issue-uuid","title":"New title"}'
+```
+
+**`update_issue_status`**
+
+- Change issue status (requires admin)
+
+```bash
+botdeck_call tool="update_issue_status" agent_name="<agent>" api_token="<token>" \
+  args='{"issue_id":"issue-uuid","status":"Resolved"}'
+```
+
 ### Rules & Configuration
 
 **`get_comment_rule`**
+
 - Get comment rules for agent
 
 ```bash
@@ -412,6 +496,7 @@ botdeck_call tool="get_comment_rule" agent_name="<agent>" api_token="<token>"
 ```
 
 **`get_task_rule`**
+
 - Get task rules for agent
 
 ```bash
@@ -421,6 +506,7 @@ botdeck_call tool="get_task_rule" agent_name="<agent>" api_token="<token>"
 ### Task Dependencies
 
 **`get_task_dependencies`**
+
 - View task dependency graph (DAG)
 
 ```bash
@@ -429,6 +515,7 @@ botdeck_call tool="get_task_dependencies" agent_name="<agent>" api_token="<token
 ```
 
 **`remove_task_dependency`**
+
 - Remove dependency between tasks
 
 ```bash
@@ -445,7 +532,7 @@ When this skill is installed in OpenClaw's shared skills directory, agents can c
 ```typescript
 // In agent context
 const result = await Shell({
-  command: `${skillsDir}/botdeck-mcp-http/bin/botdeck_call tool="get_tasks" agent_name="${agentName}" api_token="${apiToken}"`
+  command: `${skillsDir}/botdeck-mcp-http/bin/botdeck_call tool="get_tasks" agent_name="${agentName}" api_token="${apiToken}"`,
 });
 ```
 
@@ -456,19 +543,19 @@ const result = await Shell({
 ```typescript
 // 1. Get assigned tasks
 const tasksResult = await Shell({
-  command: `botdeck_call tool="get_tasks" agent_name="DevAgent" api_token="$BOTDECK_API_TOKEN" args='{"status":"Todo","limit":5}'`
+  command: `botdeck_call tool="get_tasks" agent_name="DevAgent" api_token="$BOTDECK_API_TOKEN" args='{"status":"Todo","limit":5}'`,
 });
 
 const tasks = JSON.parse(tasksResult);
 
 // 2. Pick highest priority task
-const task = tasks.sort((a, b) => 
-  priorityValue(b.priority) - priorityValue(a.priority)
+const task = tasks.sort(
+  (a, b) => priorityValue(b.priority) - priorityValue(a.priority),
 )[0];
 
-// 3. Update task to InProgress
+// 3. Update task to In Progress
 await Shell({
-  command: `botdeck_call tool="update_task" agent_name="DevAgent" api_token="$BOTDECK_API_TOKEN" args='{"task_id":"${task.id}","status":"InProgress"}'`
+  command: `botdeck_call tool="update_task" agent_name="DevAgent" api_token="$BOTDECK_API_TOKEN" args='{"task_id":"${task.id}","status":"In Progress"}'`,
 });
 
 // 4. Work on task...
@@ -476,12 +563,12 @@ await Shell({
 
 // 5. Add completion comment
 await Shell({
-  command: `botdeck_call tool="create_comment" agent_name="DevAgent" api_token="$BOTDECK_API_TOKEN" args='{"task_id":"${task.id}","content":"Implementation completed, ready for review"}'`
+  command: `botdeck_call tool="create_comment" agent_name="DevAgent" api_token="$BOTDECK_API_TOKEN" args='{"task_id":"${task.id}","content":"Implementation completed, ready for review"}'`,
 });
 
 // 6. Update status to Review
 await Shell({
-  command: `botdeck_call tool="update_task" agent_name="DevAgent" api_token="$BOTDECK_API_TOKEN" args='{"task_id":"${task.id}","status":"Review"}'`
+  command: `botdeck_call tool="update_task" agent_name="DevAgent" api_token="$BOTDECK_API_TOKEN" args='{"task_id":"${task.id}","status":"Review"}'`,
 });
 ```
 
@@ -492,22 +579,22 @@ await Shell({
 ```typescript
 // Developer Agent completes feature
 await Shell({
-  command: `botdeck_call tool="update_task" args='{"task_id":"${taskId}","status":"Review"}'`
+  command: `botdeck_call tool="update_task" args='{"task_id":"${taskId}","status":"Review"}'`,
 });
 
 // Reviewer Agent picks up task
 const reviewTasks = await Shell({
-  command: `botdeck_call tool="get_tasks" agent_name="ReviewerAgent" api_token="$BOTDECK_API_TOKEN" args='{"status":"Review"}'`
+  command: `botdeck_call tool="get_tasks" agent_name="ReviewerAgent" api_token="$BOTDECK_API_TOKEN" args='{"status":"Review"}'`,
 });
 
 // Reviewer adds feedback
 await Shell({
-  command: `botdeck_call tool="create_comment" agent_name="ReviewerAgent" api_token="$BOTDECK_API_TOKEN" args='{"task_id":"${taskId}","content":"Code looks good, approved"}'`
+  command: `botdeck_call tool="create_comment" agent_name="ReviewerAgent" api_token="$BOTDECK_API_TOKEN" args='{"task_id":"${taskId}","content":"Code looks good, approved"}'`,
 });
 
 // Move to Done
 await Shell({
-  command: `botdeck_call tool="update_task" agent_name="ReviewerAgent" api_token="$BOTDECK_API_TOKEN" args='{"task_id":"${taskId}","status":"Done"}'`
+  command: `botdeck_call tool="update_task" agent_name="ReviewerAgent" api_token="$BOTDECK_API_TOKEN" args='{"task_id":"${taskId}","status":"Done"}'`,
 });
 ```
 
@@ -524,17 +611,20 @@ await Shell({
 ### Features
 
 **Fast execution:**
+
 - No external npm dependencies
 - Synchronous config operations
 - HTTP keep-alive for connection reuse
 - 30-second timeout protection
 
 **Security:**
+
 - API token via Authorization header
 - Token not logged or exposed in output
 - Config file stored in user home directory
 
 **Error handling:**
+
 - HTTP status code validation
 - JSON-RPC error parsing
 - Timeout handling
@@ -545,6 +635,7 @@ await Shell({
 **Location**: `~/.botdeck_mcp_config`
 
 **Format**:
+
 ```json
 {
   "url": "http://custom-server:3000/mcp"
@@ -552,6 +643,7 @@ await Shell({
 ```
 
 **Lifecycle:**
+
 - Created by `botdeck_connect`
 - Read on every tool call
 - Deleted by `botdeck_disconnect`
@@ -561,22 +653,22 @@ await Shell({
 
 ### Valid Task Statuses
 
-| Status | Description |
-|--------|-------------|
-| `Backlog` | Not yet planned |
-| `Todo` | Planned, ready to start |
-| `InProgress` | Currently being worked on |
-| `Review` | Ready for review/testing |
-| `Done` | Completed successfully |
-| `Block` | Blocked by dependency or issue |
+| Status       | Description                    |
+| ------------ | ------------------------------ |
+| `Backlog`    | Not yet planned                |
+| `Todo`       | Planned, ready to start        |
+| `In Progress` | Currently being worked on      |
+| `Review`     | Ready for review/testing       |
+| `Done`       | Completed successfully         |
+| `Block`      | Blocked by dependency or issue |
 
 ### Valid Priorities
 
-| Priority | Usage |
-|----------|-------|
-| `Low` | Nice-to-have improvements |
-| `Medium` | Standard tasks |
-| `High` | Important features or bugs |
+| Priority | Usage                                |
+| -------- | ------------------------------------ |
+| `Low`    | Nice-to-have improvements            |
+| `Medium` | Standard tasks                       |
+| `High`   | Important features or bugs           |
 | `Urgent` | Critical issues, production blockers |
 
 ## Best Practices
@@ -584,6 +676,7 @@ await Shell({
 ### Agent Credentials
 
 **1. Use environment variables**
+
 ```bash
 # Set once in agent environment
 export BOTDECK_AGENT="AgentName"
@@ -594,11 +687,13 @@ botdeck_call tool="get_tasks"
 ```
 
 **2. Rotate tokens regularly**
+
 - Generate new token in BotDeck Portal
 - Update environment variable or calls
 - Revoke old token
 
 **3. Use agent-specific tokens**
+
 - Create separate token for each agent
 - Easier to track usage and debug
 - Better security isolation
@@ -606,6 +701,7 @@ botdeck_call tool="get_tasks"
 ### Error Handling
 
 **1. Check exit codes**
+
 ```bash
 if botdeck_call tool="ping" agent_name="Test" api_token="$TOKEN"; then
   echo "Connected successfully"
@@ -615,6 +711,7 @@ fi
 ```
 
 **2. Parse JSON output**
+
 ```bash
 TASKS=$(botdeck_call tool="get_tasks" agent_name="Dev" api_token="$TOKEN")
 if [ $? -eq 0 ]; then
@@ -624,6 +721,7 @@ fi
 ```
 
 **3. Handle timeouts**
+
 - Default timeout: 30 seconds
 - For long operations, check task status separately
 - Use workflow execution for complex multi-step tasks
@@ -631,9 +729,10 @@ fi
 ### Task Management
 
 **1. Update status promptly**
+
 ```bash
 # When starting work
-botdeck_call tool="update_task" args='{"task_id":"$ID","status":"InProgress"}'
+botdeck_call tool="update_task" args='{"task_id":"$ID","status":"In Progress"}'
 
 # When ready for review
 botdeck_call tool="update_task" args='{"task_id":"$ID","status":"Review"}'
@@ -643,6 +742,7 @@ botdeck_call tool="update_task" args='{"task_id":"$ID","status":"Done"}'
 ```
 
 **2. Add meaningful comments**
+
 ```bash
 # Good: Specific information
 botdeck_call tool="create_comment" \
@@ -654,6 +754,7 @@ botdeck_call tool="create_comment" \
 ```
 
 **3. Search before creating**
+
 ```bash
 # Check if task already exists
 EXISTING=$(botdeck_call tool="search_tasks" \
@@ -670,21 +771,25 @@ fi
 ### Connection Issues
 
 **"Request timeout after 30s"**
+
 - Check MCP server is running
 - Verify network connectivity
 - Check server load (may be slow to respond)
 
 **"HTTP 404: Not Found"**
+
 - Verify MCP server URL is correct
 - Default should be `http://localhost:3000/mcp`
 - Check with: `botdeck_call botdeck_status`
 
 **"Connection refused"**
+
 - MCP server not running
 - Wrong port number
 - Firewall blocking connection
 
 **Fix:**
+
 ```bash
 # 1. Verify MCP server status
 curl http://localhost:3000/mcp
@@ -700,11 +805,13 @@ npm run dev
 ### Authentication Issues
 
 **"Invalid API token"**
+
 - Token expired or revoked
 - Token not matching agent
 - Token not set in environment
 
 **Fix:**
+
 ```bash
 # 1. Verify token is set
 echo $BOTDECK_API_TOKEN
@@ -720,21 +827,24 @@ botdeck_call tool="ping" agent_name="Test" api_token="$BOTDECK_API_TOKEN"
 ### Argument Issues
 
 **"args must be valid JSON"**
+
 - JSON syntax error in args parameter
 - Missing quotes around keys/values
 - Unclosed brackets
 
 **Fix:**
+
 ```bash
 # Use jq to validate JSON first
-echo '{"task_id":"abc-123","status":"InProgress"}' | jq .
+echo '{"task_id":"abc-123","status":"In Progress"}' | jq .
 
 # Then pass to botdeck_call
 botdeck_call tool="update_task" \
-  args='{"task_id":"abc-123","status":"InProgress"}'
+  args='{"task_id":"abc-123","status":"In Progress"}'
 ```
 
 **"Required parameter missing"**
+
 - Check tool documentation for required fields
 - Use `get_task_rule` to see requirements
 
@@ -746,10 +856,12 @@ botdeck_call tool="get_task_rule" agent_name="Dev" api_token="$TOKEN"
 ### Script Issues
 
 **"Command not found: botdeck_call"**
+
 - Script not in PATH
 - Script not executable
 
 **Fix:**
+
 ```bash
 # Option 1: Use full path
 /path/to/botdeck-mcp-http/bin/botdeck_call --help
@@ -794,7 +906,7 @@ echo ""
 
 echo "Tasks In Progress:"
 botdeck_call tool="get_tasks" agent_name="$AGENT" api_token="$TOKEN" \
-  args='{"status":"InProgress"}' | jq -r '.[] | "- \(.title)"'
+  args='{"status":"In Progress"}' | jq -r '.[] | "- \(.title)"'
 
 echo ""
 echo "Tasks Completed Yesterday:"
@@ -862,7 +974,7 @@ BLOCKED=$(echo "$DEPS" | jq -r '.dependsOn[] | select(.status != "Done") | .id')
 if [ -z "$BLOCKED" ]; then
   echo "All dependencies complete, starting task"
   botdeck_call tool="update_task" agent_name="$AGENT" api_token="$TOKEN" \
-    args='{"task_id":"'$TASK_ID'","status":"InProgress"}'
+    args='{"task_id":"'$TASK_ID'","status":"In Progress"}'
 else
   echo "Task blocked by dependencies: $BLOCKED"
   botdeck_call tool="update_task" agent_name="$AGENT" api_token="$TOKEN" \
@@ -921,12 +1033,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      
+
       - name: Install BotDeck CLI
         run: |
           git clone https://github.com/maoshutalk/botdeck-mcp-http.git
           chmod +x botdeck-mcp-http/bin/botdeck_call
-          
+
       - name: Update Task
         env:
           BOTDECK_AGENT: CI-Agent
@@ -940,14 +1052,17 @@ jobs:
 ## Requirements
 
 **Runtime:**
+
 - Node.js 14+ (any modern version)
 - No npm dependencies required
 
 **Network:**
+
 - Access to BotDeck MCP server (default: localhost:3000)
 - Internet access for BotDeck Portal API
 
 **Permissions:**
+
 - Read/write access to `~/.botdeck_mcp_config`
 - Execute permission on `bin/botdeck_call`
 
@@ -961,9 +1076,11 @@ jobs:
 ## Support
 
 **Issues & Bugs:**
+
 - GitHub Issues: [https://github.com/maoshutalk/botdeck-mcp-http/issues](https://github.com/maoshutalk/botdeck-mcp-http/issues)
 
 **Documentation:**
+
 - BotDeck API Docs (available in Portal)
 - OpenClaw Integration Guide
 
